@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Authentification Biométrique Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .user-info h2 {
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .balance {
+            font-size: 36px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #4CAF50;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .transaction-item.credit {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .transaction-item.debit {
+            border-left: 4px solid #f44336;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        #cameraPreview {
+            width: 100%;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .config-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .config-section h3 {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Écran de configuration -->
+        <div id="configScreen" class="card">
+            <div class="header">
+                <div class="icon">⚙️</div>
+                <h1>Configuration</h1>
+                <p>Configurez l'adresse de votre serveur</p>
+            </div>
+
+            <div class="config-section">
+                <h3>📍 Étape 1 : Trouver votre IP</h3>
+                <p style="font-size: 14px; color: #856404;">
+                    Sur votre PC, ouvrez PowerShell et tapez :<br>
+                    <code>ipconfig</code><br>
+                    Cherchez votre adresse IPv4 (ex: 192.168.1.100)
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label>Adresse IP du serveur</label>
+                <input type="text" id="serverIP" placeholder="192.168.1.100" value="localhost">
+            </div>
+
+            <div class="form-group">
+                <label>Port</label>
+                <input type="text" id="serverPort" placeholder="5000" value="5000">
+            </div>
+
+            <button class="btn btn-primary" onclick="saveConfig()">
+                💾 Enregistrer et Continuer
+            </button>
+
+            <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 10px;">
+                <p style="font-size: 13px; color: #004085;">
+                    <strong>💡 Conseil :</strong><br>
+                    • PC et téléphone sur le même WiFi<br>
+                    • Sur PC : <code>python main.py --api</code><br>
+                    • Utilisez l'IP (pas localhost)
+                </p>
+            </div>
+        </div>
+
+        <!-- Écran de connexion -->
+        <div id="loginScreen" class="card hidden">
+            <div class="header">
+                <div class="icon">🔐</div>
+                <h1>Connexion</h1>
+                <p>Authentification biométrique</p>
+            </div>
+
+            <div id="alertBox"></div>
+
+            <div class="form-group">
+                <label>Sélectionnez votre compte</label>
+                <select id="userSelect">
+                    <option value="">-- Choisir --</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" onclick="authenticate()">
+                🔓 S'authentifier
+            </button>
+
+            <button class="btn btn-secondary" onclick="showConfig()">
+                ⚙️ Configuration
+            </button>
+        </div>
+
+        <!-- Écran principal -->
+        <div id="mainScreen" class="card hidden">
+            <div class="user-info">
+                <h2 id="userName">👤 Utilisateur</h2>
+                <div class="info-item">
+                    <span>ID</span>
+                    <span id="userId"></span>
+                </div>
+                <div class="info-item">
+                    <span>N° Compte</span>
+                    <span id="accountNumber"></span>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 20px;">
+                <p style="text-align: center; color: #666; font-size: 14px;">Solde disponible</p>
+                <div class="balance" id="balance">0 XOF</div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn" style="background: #4CAF50; color: white;" onclick="showTransferForm()">
+                    💸 Virement
+                </button>
+                <button class="action-btn" style="background: #2196F3; color: white;" onclick="refreshData()">
+                    🔄 Actualiser
+                </button>
+                <button class="action-btn" style="background: #FF9800; color: white;" onclick="showTransactions()">
+                    📜 Historique
+                </button>
+                <button class="action-btn" style="background: #f44336; color: white;" onclick="logout()">
+                    🚪 Déconnexion
+                </button>
+            </div>
+        </div>
+
+        <!-- Écran transactions -->
+        <div id="transactionsScreen" class="card hidden">
+            <div class="header">
+                <h1>📜 Mes Transactions</h1>
+            </div>
+
+            <div id="transactionsList"></div>
+
+            <button class="btn btn-secondary" onclick="showMain()">
+                ← Retour
+            </button>
+        </div>
+
+        <!-- Formulaire de virement -->
+        <div id="transferScreen" class="card hidden">
+            <div class="header">
+                <h1>💸 Virement</h1>
+            </div>
+
+            <div id="transferAlert"></div>
+
+            <div class="form-group">
+                <label>Destinataire</label>
+                <input type="text" id="recipient" placeholder="Nom du destinataire">
+            </div>
+
+            <div class="form-group">
+                <label>Montant (XOF)</label>
+                <input type="number" id="amount" placeholder="1000">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="description" placeholder="Remboursement...">
+            </div>
+
+            <button class="btn btn-primary" onclick="executeTransfer()">
+                ✅ Confirmer le Virement
+            </button>
+
+            <button class="btn btn-secondary" onclick="showMain()">
+                Annuler
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let API_URL = '';
+        let currentUser = null;
+
+        // Configuration
+        function saveConfig() {
+            const ip = document.getElementById('serverIP').value;
+            const port = document.getElementById('serverPort').value;
+            
+            API_URL = `http://${ip}:${port}/api`;
+            localStorage.setItem('apiURL', API_URL);
+            
+            loadUsers();
+            showScreen('loginScreen');
+        }
+
+        function showConfig() {
+            showScreen('configScreen');
+        }
+
+        // Chargement initial
+        window.onload = function() {
+            const savedURL = localStorage.getItem('apiURL');
+            if (savedURL) {
+                API_URL = savedURL;
+                loadUsers();
+                showScreen('loginScreen');
+            }
+        }
+
+        // Charger les utilisateurs
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_URL}/users`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const select = document.getElementById('userSelect');
+                    select.innerHTML = '<option value="">-- Choisir --</option>';
+                    
+                    data.data.forEach(user => {
+                        const option = document.createElement('option');
+                        option.value = user.user_id;
+                        option.textContent = `${user.name} (${user.user_id})`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                showAlert('Impossible de se connecter au serveur. Vérifiez l\'IP et que l\'API est lancée.', 'error');
+            }
+        }
+
+        // Authentifier
+        async function authenticate() {
+            const userId = document.getElementById('userSelect').value;
+            
+            if (!userId) {
+                showAlert('Sélectionnez un utilisateur', 'error');
+                return;
+            }
+
+            showAlert('⏳ Authentification en cours...', 'success');
+
+            try {
+                // Simulation d'authentification (dans la vraie version, capturer la caméra)
+                const response = await fetch(`${API_URL}/authenticate`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: userId,
+                        biometric_type: 'face'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = userId;
+                    await loadUserData();
+                    showScreen('mainScreen');
+                    showAlert('✅ Authentification réussie !', 'success');
+                } else {
+                    showAlert('❌ Authentification échouée', 'error');
+                }
+            } catch (error) {
+                showAlert('Erreur de connexion', 'error');
+            }
+        }
+
+        // Charger les données utilisateur
+        async function loadUserData() {
+            try {
+                // Info utilisateur
+                const userResponse = await fetch(`${API_URL}/user/${currentUser}`);
+                const userData = await userResponse.json();
+                
+                if (userData.success) {
+                    document.getElementById('userName').textContent = `👤 ${userData.data.name}`;
+                    document.getElementById('userId').textContent = userData.data.user_id;
+                }
+
+                // Info compte (si disponible)
+                // Note: Adapter selon votre API
+                document.getElementById('accountNumber').textContent = 'TG12345678';
+                document.getElementById('balance').textContent = '10,000 XOF';
+
+            } catch (error) {
+                console.error('Erreur chargement données:', error);
+            }
+        }
+
+        // Afficher les transactions
+        async function showTransactions() {
+            showScreen('transactionsScreen');
+            document.getElementById('transactionsList').innerHTML = '<div class="loading"><div class="spinner"></div><p>Chargement...</p></div>';
+
+            // Simulation de transactions
+            const transactions = [
+                {type: 'DEPOT', amount: 5000, date: '2024-10-15', recipient: null},
+                {type: 'VIREMENT', amount: -2000, date: '2024-10-14', recipient: 'Jean K.'},
+                {type: 'RETRAIT', amount: -1000, date: '2024-10-13', recipient: null}
+            ];
+
+            let html = '';
+            transactions.forEach(t => {
+                const isCredit = t.amount > 0;
+                html += `
+                    <div class="transaction-item ${isCredit ? 'credit' : 'debit'}">
+                        <div>
+                            <div><strong>${t.type}</strong></div>
+                            <div class="transaction-date">${t.date}</div>
+                            ${t.recipient ? `<div style="font-size: 12px;">→ ${t.recipient}</div>` : ''}
+                        </div>
+                        <div class="transaction-amount" style="color: ${isCredit ? '#4CAF50' : '#f44336'}">
+                            ${isCredit ? '+' : ''}${t.amount.toLocaleString()} XOF
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('transactionsList').innerHTML = html;
+        }
+
+        // Formulaire de virement
+        function showTransferForm() {
+            showScreen('transferScreen');
+        }
+
+        async function executeTransfer() {
+            const recipient = document.getElementById('recipient').value;
+            const amount = document.getElementById('amount').value;
+            const description = document.getElementById('description').value;
+
+            if (!recipient || !amount || amount <= 0) {
+                showAlert('Remplissez tous les champs', 'error', 'transferAlert');
+                return;
+            }
+
+            showAlert('⏳ Traitement...', 'success', 'transferAlert');
+
+            // Simulation
+            setTimeout(() => {
+                showAlert('✅ Virement effectué !', 'success', 'transferAlert');
+                setTimeout(() => {
+                    showMain();
+                }, 2000);
+            }, 1500);
+        }
+
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function showMain() {
+            showScreen('mainScreen');
+        }
+
+        function refreshData() {
+            loadUserData();
+            showAlert('✅ Données actualisées', 'success');
+        }
+
+        function logout() {
+            if (confirm('Voulez-vous vous déconnecter ?')) {
+                currentUser = null;
+                showScreen('loginScreen');
+            }
+        }
+
+        // Afficher des alertes
+        function showAlert(message, type, target = 'alertBox') {
+            const alert = document.getElementById(target);
+            alert.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => alert.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+</html>

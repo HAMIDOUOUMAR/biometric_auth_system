@@ -1,0 +1,17 @@
+# Dossier d'environnement virtuel
+venv/
+
+# Fichiers temporaires / cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Fichiers de config locaux
+*.log
+.env
+.DS_Store
+
+# Fichiers de build
+build/
+dist/
