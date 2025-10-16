@@ -24,7 +24,6 @@ with auth_system.db as db:
     db.create_tables()
 
 
-
 @app.route('/')
 def index():
     """Page d'accueil de l'API"""
